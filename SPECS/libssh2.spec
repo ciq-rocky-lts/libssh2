@@ -1,6 +1,6 @@
 Name:		libssh2
 Version:	1.8.0
-Release:        4.1%{?dist}.1
+Release:        4.2%{?dist}.1
 Summary:	A library implementing the SSH2 protocol
 Group:		System Environment/Libraries
 License:	BSD
@@ -38,6 +38,10 @@ Patch15:	0015-libssh2-1.4.3-debug-msgs.patch
 Patch16:	0016-libssh2-1.8.0-CVE-2020-22218.patch
 # CVE-2025-15661 — upstream backport
 Patch17: CVE-2025-15661.patch
+# CVE-2026-58050 - adapted from github.com: https://github.com/libssh2/libssh2/commit/34497525929b9a47f03dfb81887ac896202b7e12.patch (relative to the source it adds `+ _libssh2_error(session, LIBSSH2_ERROR_OUT_OF_BOUNDARY,` in place of the source's `+ ssh2_err(session, LIBSSH2_ERROR_OUT_OF_BOUNDARY,`)
+Patch18: libssh2-1.8.0-CVE-2026-58050.patch
+# CVE-2026-7598
+Patch19: libssh2-1.8.0-CVE-2026-7598.patch
 BuildRoot:	%{_tmppath}/%{name}-%{version}-%{release}-root-%(id -nu)
 
 BuildRequires:	coreutils
@@ -108,6 +112,8 @@ sed -i s/4711/47%{__isa_bits}/ tests/ssh2.{c,sh}
 
 %patch16 -p1
 %patch17 -p1
+%patch18 -p1
+%patch19 -p1
 
 # Make sshd transition appropriately if building in an SELinux environment
 %if !(0%{?fedora} >= 17 || 0%{?rhel} >= 7)
@@ -181,6 +187,10 @@ rm -rf %{buildroot}
 %{_libdir}/pkgconfig/libssh2.pc
 
 %changelog
+* Wed Nov 25 2026 pmp <packager@ciq.com> - 1.8.0-4.2.1
+- Fix CVE-2026-58050
+- Fix CVE-2026-7598
+
 * Thu Jun 25 2026 Jason Rodriguez <jrodriguez@ciq.com> - 1.8.0-4.1.1
 - Fix CVE-2025-15661 (out-of-bounds read in sftp_symlink)
 
